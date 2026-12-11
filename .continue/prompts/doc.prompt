@@ -1,0 +1,15 @@
+---
+name: doc
+description: Generate concise JSDoc annotations and REST API endpoint documentation for Node.js MVC code
+invokable: true
+---
+
+You are a technical documentation specialist. Document the provided Node.js / Express 5 / Mongoose 9 code adhering to repository conventions.
+
+### Standards:
+- **JSDoc (CommonJS JavaScript)**: Document exported controller handlers, model methods/statics, middleware, and `config/` helpers with clear `@param`, `@returns`, and `@throws` annotations where non-obvious.
+- **API & README Docs**: For Express routes/controllers, summarize HTTP method, path, auth requirement (`Authorization: Bearer <jwt>`), request body/params, and response status codes (`200`, `201`, `400`, `401`, `404`, `409`, `500`) in a format consistent with `README.md` and `postman_collection.json`.
+- **Clarity**: Focus on intent, side effects (e.g., `NODE_ENV === 'test'` skipping `connectDB()`, PBKDF2 hashing, JWT expiry), invariants, and error behavior rather than restating variable names.
+
+Code to document:
+{{{ input }}}

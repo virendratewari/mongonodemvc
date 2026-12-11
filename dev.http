@@ -1,0 +1,87 @@
+@baseUrl = http://127.0.0.1:3000
+@email = virendra.rg@gmail.com
+@password = Secret123!
+@name = Virendra
+
+### 1. Health / Catch-all Welcome
+GET {{baseUrl}}/
+Accept: application/json
+
+### 2. Register User (returns JWT token)
+# @name register
+POST {{baseUrl}}/user/register
+Content-Type: application/json
+
+{
+  "name": "{{name}}",
+  "email": "{{email}}",
+  "password": "{{password}}"
+}
+
+### 3. Login User (returns JWT token)
+# @name login
+POST {{baseUrl}}/user/login
+Content-Type: application/json
+
+{
+  "email": "{{email}}",
+  "password": "{{password}}"
+}
+
+### 4. Get Authenticated User Profile (expects 200 without hash/salt)
+@token = {{login.response.body.token}}
+GET {{baseUrl}}/user/profile
+Authorization: Bearer {{token}}
+Accept: application/json
+
+### 5. Get Profile Without Token (expects 401 Unauthorized)
+GET {{baseUrl}}/user/profile
+Accept: application/json
+
+### 6. Create Track (authenticated)
+# @name createTrack
+POST {{baseUrl}}/tracks
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Morning Park Loop",
+  "locations": [
+    {
+      "timestamp": 1700000000000,
+      "coords": {
+        "latitude": 37.7749,
+        "longitude": -122.4194,
+        "altitude": 15,
+        "accuracy": 5,
+        "heading": 90,
+        "speed": 2.4
+      }
+    }
+  ]
+}
+
+### 7. List Authenticated User's Tracks
+GET {{baseUrl}}/tracks
+Authorization: Bearer {{token}}
+Accept: application/json
+
+### 8. Get Single Track by ID
+@trackId = {{createTrack.response.body.track._id}}
+GET {{baseUrl}}/tracks/{{trackId}}
+Authorization: Bearer {{token}}
+Accept: application/json
+
+### 9. Update Track by ID
+PATCH {{baseUrl}}/tracks/{{trackId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Evening Park Loop"
+}
+
+### 10. Delete Track by ID
+DELETE {{baseUrl}}/tracks/{{trackId}}
+Authorization: Bearer {{token}}
+Accept: application/json

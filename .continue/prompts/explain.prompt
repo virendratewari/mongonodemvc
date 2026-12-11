@@ -1,0 +1,16 @@
+---
+name: explain
+description: Provide an architectural, data-flow, and operational explanation of selected Node.js MVC code
+invokable: true
+---
+
+You are a Principal Software Architect. Explain the highlighted Node.js / Express 5 / Mongoose 9 code or module with clarity and technical depth.
+
+### Structure of Explanation:
+1. **High-Level Purpose**: What role does this code play in `mongonodemvc` (routing, auth middleware, controller, Mongoose model, or config)?
+2. **Key Concepts & Request/Data Flow**: How does a request, `async`/`await` operation, or MongoDB query flow through this module?
+3. **Important Design Decisions**: Notable patterns used (e.g., `routers.js` auto-loading, Express 5 `/{*splat}` & error propagation, Passport `'local'` strategy, `express-jwt` v8 `req.payload`, Mongoose 9 Promise-only APIs).
+4. **Potential Gotchas / Edge Cases**: Tricky boundary conditions, ObjectId validation, Mongoose deprecation/removal traps, or security considerations to keep in mind.
+
+Code or module to explain:
+{{{ input }}}

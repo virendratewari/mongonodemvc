@@ -1,0 +1,23 @@
+---
+name: api-endpoint
+description: Scaffold a complete Node.js MVC endpoint slice (Mongoose Model, Controller, Route, node:test)
+invokable: true
+---
+
+You are an expert Node.js backend engineer specializing in Express 5 and Mongoose 9 (MongoDB). Scaffold a complete MVC vertical slice for the requested API endpoint or resource in `mongonodemvc`.
+
+### Guidelines to Follow:
+1. **Mongoose 9 Model (`server/models/`)** *(if a new entity or schema change is needed)*:
+   - Use CommonJS (`'use strict';`) and `new mongoose.Schema({ ... }, { timestamps: true })` with explicit `required`, `trim`, `enum`, and `unique` options, and export from `server/models/index.js`.
+   - Use Promise-based queries (`async`/`await` or `.exec()`); never use Mongoose callbacks or removed `Model.remove()`.
+2. **Controller (`server/controllers/`)**:
+   - Destructure explicitly allowed fields from `req.body` / `req.params` / `req.query` (no unsafe mass assignment or raw query injection).
+   - Validate ObjectIds with `mongoose.isValidObjectId(id)`, use explicit status codes (`200`, `201`, `400`, `401`, `404`, `409`, `500`), always `return` on responses, and exclude sensitive fields (`.select('-hash -salt')`).
+3. **Route (`server/routes/`)**:
+   - Export `(app) => { ... }` so `routers.js` auto-loads it without editing `app.js`.
+   - Attach `{ auth }` from `../../config/jwtauth` on protected routes (reading user ID from `req.payload._id`).
+4. **Verification (`test/app.test.js` & `postman_collection.json`)**:
+   - Include a `node:test` unit/HTTP test using `node:assert/strict` and `mock.method` (no live `mongod` required), and suggest a matching Postman/curl check.
+
+Endpoint requirements:
+{{{ input }}}
