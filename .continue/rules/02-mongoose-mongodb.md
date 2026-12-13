@@ -1,3 +1,13 @@
+---
+name: Mongoose 9 & MongoDB Standards
+globs:
+  - "server/models/**/*.js"
+  - "server/controllers/**/*.js"
+  - "test/**/*.js"
+alwaysApply: false
+description: Mongoose 9 schema, query, lifecycle, and MongoDB safety standards
+---
+
 # Mongoose 9 & MongoDB Standards
 
 These rules apply whenever creating or modifying Mongoose schemas, models, queries, or database connection code in `server/models/`.

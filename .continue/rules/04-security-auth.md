@@ -1,3 +1,18 @@
+---
+name: Security & Authentication Standards
+globs:
+  - "app.js"
+  - "config/**/*.js"
+  - "server/middleware/**/*.js"
+  - "server/models/user.js"
+  - "server/controllers/**/*.js"
+  - "server/routes/**/*.js"
+  - ".env.example"
+  - ".continue/.env.example"
+alwaysApply: false
+description: Secrets, password, JWT, authorization, CORS, and OWASP safeguards
+---
+
 # Security & Authentication Standards
 
 These security rules apply to all Node.js, Express 5, Mongoose 9, Passport, and JWT code in `mongonodemvc`.

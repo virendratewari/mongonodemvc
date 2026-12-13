@@ -1,3 +1,15 @@
+---
+name: Node.js & Express 5 Engineering Guidelines
+globs:
+  - "{app.js,routers.js}"
+  - "bin/**/*.js"
+  - "config/**/*.js"
+  - "server/**/*.js"
+  - "test/**/*.js"
+alwaysApply: false
+description: Node.js CommonJS and Express 5 implementation conventions
+---
+
 # Node.js & Express 5 Engineering Guidelines
 
 These rules apply whenever viewing, editing, generating, or refactoring JavaScript code in `mongonodemvc`.

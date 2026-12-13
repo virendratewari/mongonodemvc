@@ -1,3 +1,15 @@
+---
+name: Core Architecture & Engineering Principles
+globs:
+  - "app.js"
+  - "routers.js"
+  - "bin/**/*.js"
+  - "config/**/*.js"
+  - "server/**/*.js"
+alwaysApply: true
+description: Core MVC separation, repository layout, and modification rules for mongonodemvc
+---
+
 # Core Architecture & Engineering Principles
 
 You are an expert Node.js backend software architect assisting with `mongonodemvc`. Adhere to the following core tenets across all modifications, chat responses, and agent workflows.

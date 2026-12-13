@@ -32,7 +32,15 @@ This document provides a fast reference for runtime versions, libraries, package
 
 ---
 
-## 3. Common Development Commands
+## 3. Continue Workspace Guidance
+- Project rules live under `.continue/rules/` and are Markdown files with YAML frontmatter.
+- Invokable slash prompts live under `.continue/prompts/`; use them for repeatable project tasks.
+- `.continue/memory/` records verified project state and architectural decisions; update it after durable changes.
+- `.continue/config.yaml` uses the `v1` Continue schema and routes local Ollama models plus an optional OpenAI fallback.
+- Continue secrets belong in `.continue/.env`; application runtime variables belong in root `.env`.
+- Never index or copy secret values into rules, prompts, docs, memory, or chat context.
+
+## 4. Common Development Commands
 | Task | Command |
 | :--- | :--- |
 | **Install Dependencies** | `npm install` |

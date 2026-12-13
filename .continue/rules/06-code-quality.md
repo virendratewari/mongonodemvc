@@ -1,7 +1,8 @@
 ---
 name: Code Quality Standards
 description: Core maintainability, error handling, validation, and security standards
-alwaysApply: true
+globs: ["**/*.js", "*.json", "*.md"]
+alwaysApply: false
 ---
 
 # Code Quality Standards

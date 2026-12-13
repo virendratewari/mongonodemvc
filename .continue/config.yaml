@@ -1,202 +1,113 @@
-name: "Local Ollama Optimized - Node.js MVC (Express & Mongoose)"
-version: "1.0.0"
-schema: "v1"
-
-# ==============================================================================
-# CONTINUE.DEV MODEL ROLES EXPLAINED
-# ==============================================================================
-# Continue uses 7 distinct roles to route different AI tasks to the best model:
-#
-# 1. 'chat': Primary interactive conversational assistant and Agent Mode reasoning.
-# 2. 'edit': Inline code editing and refactoring prompts (Ctrl+I / Cmd+I).
-# 3. 'apply': Generating precise code patches and applying diffs to files.
-# 4. 'autocomplete': Ultra low-latency Fill-in-the-Middle (FIM) tab suggestions.
-# 5. 'embed': Generating dense vector embeddings for '@codebase' local search.
-# 6. 'rerank': Scoring and reordering retrieved search snippets for relevance.
-# 7. 'summarize': Condensing chat conversation history and generating session titles.
-# ==============================================================================
+name: mongonodemvc
+version: 1.0.0
+schema: v1
 
 models:
-  # ============================================================================
-  # 1. PRIMARY CODING AGENT (chat, edit, summarize)
-  # ============================================================================
-  # Qwen 2.5 Coder 14B: State-of-the-art open-source coding model.
-  # Handles main conversations, agent execution, edits, and conversation summaries.
-  - name: "Qwen 2.5 Coder 14B (Primary Agent)"
-    provider: "ollama"
-    model: "qwen2.5-coder:14b"
-    apiBase: "http://localhost:11434"
-    contextLength: 32768
-    maxTokens: 4096
+  - name: Qwen Coder 14B
+    provider: ollama
+    model: qwen2.5-coder:14b
+    apiBase: http://localhost:11434
     roles:
       - chat
       - edit
-      - summarize
+      - apply
+    defaultCompletionOptions:
+      contextLength: 32768
+      maxTokens: 4096
     requestOptions:
       timeout: 120
 
-  # ============================================================================
-  # 2. DEEP REASONING & ARCHITECTURE PLANNER (chat)
-  # ============================================================================
-  # DeepSeek R1 14B: Chain-of-thought reasoning model.
-  # Best for complex algorithmic architecture, debugging race conditions, and planning.
-  - name: "DeepSeek R1 14B (Reasoning & Planning)"
-    provider: "ollama"
-    model: "deepseek-r1:14b"
-    apiBase: "http://localhost:11434"
-    contextLength: 32768
-    maxTokens: 8192
+  - name: DeepSeek R1 14B
+    provider: ollama
+    model: deepseek-r1:14b
+    apiBase: http://localhost:11434
     roles:
       - chat
+    defaultCompletionOptions:
+      contextLength: 32768
+      maxTokens: 8192
+    requestOptions:
+      timeout: 180
 
-  # ============================================================================
-  # 3. HIGH-SPEED INLINE EDIT & DIFF APPLIER (edit, apply, rerank)
-  # ============================================================================
-  # Qwen 2.5 Coder 7B: Extremely fast response times for Ctrl+I inline edits
-  # and applying file diffs cleanly without syntax corruption.
-  - name: "Qwen 2.5 Coder 7B (Fast Edit & Apply)"
-    provider: "ollama"
-    model: "qwen2.5-coder:7b"
-    apiBase: "http://localhost:11434"
-    contextLength: 32768
-    maxTokens: 4096
+  - name: Qwen Coder 7B
+    provider: ollama
+    model: qwen2.5-coder:7b
+    apiBase: http://localhost:11434
     roles:
       - edit
       - apply
-      - rerank
+    defaultCompletionOptions:
+      contextLength: 32768
+      maxTokens: 4096
+    requestOptions:
+      timeout: 120
 
-  # ============================================================================
-  # 4. TAB AUTOCOMPLETE (autocomplete)
-  # ============================================================================
-  # Qwen 2.5 Coder 1.5B: Native Fill-In-The-Middle (FIM) model.
-  # Sub-100ms latency, runs alongside larger models in VRAM without friction.
-  - name: "Qwen 2.5 Coder 1.5B (Tab Autocomplete)"
-    provider: "ollama"
-    model: "qwen2.5-coder:1.5b"
-    apiBase: "http://localhost:11434"
-    contextLength: 8192
-    maxTokens: 256
+  - name: Qwen Coder 1.5B Autocomplete
+    provider: ollama
+    model: qwen2.5-coder:1.5b
+    apiBase: http://localhost:11434
     roles:
       - autocomplete
+    defaultCompletionOptions:
+      contextLength: 8192
+      maxTokens: 256
+    autocompleteOptions:
+      debounceDelay: 120
+      maxPromptTokens: 1024
+      prefixPercentage: 0.8
+      onlyMyCode: true
+      useCache: true
+      useImports: true
     requestOptions:
       extraBodyProperties:
         think: false
 
-  # ============================================================================
-  # 5. LOCAL VECTOR EMBEDDINGS (embed)
-  # ============================================================================
-  # Nomic Embed Text: Dedicated local embedding model for LanceDB vector search.
-  # Converts code and docs into embeddings for '@codebase' indexing.
-  - name: "Nomic Embed Text (Codebase Vector Index)"
-    provider: "ollama"
-    model: "nomic-embed-text"
-    apiBase: "http://localhost:11434"
+  - name: Nomic Embed Text
+    provider: ollama
+    model: nomic-embed-text
+    apiBase: http://localhost:11434
     roles:
       - embed
 
-  # ============================================================================
-  # 6. MULTIMODAL VISION MODEL (chat)
-  # ============================================================================
-  # Qwen 2.5 VL 7B: Visual understanding model for UI mockups and diagrams.
-  - name: "Qwen 2.5 VL 7B (Vision & UI Inspector)"
-    provider: "ollama"
-    model: "qwen2.5vl:7b"
-    apiBase: "http://localhost:11434"
-    contextLength: 16384
-    maxTokens: 4096
-    roles:
-      - chat
-
-  # ============================================================================
-  # 7. SPECIALIZED RERANKER (rerank - Optional Cloud/Local alternative)
-  # ============================================================================
-  # If you prefer a dedicated cloud reranker (e.g., Voyage AI or Cohere),
-  # uncomment and supply the API key in .continue/.env.
-  # - name: "Voyage AI Reranker"
-  #   provider: "voyage"
-  #   model: "rerank-2"
-  #   apiKey: "${{ secrets.VOYAGE_API_KEY }}"
-  #   roles:
-  #     - rerank
-
-  # ============================================================================
-  # 8. CLOUD HYBRID FALLBACKS (chat, edit, apply, summarize)
-  # ============================================================================
-  - name: "GPT-4o (Cloud Fallback)"
-    provider: "openai"
-    model: "gpt-4o"
+  - name: GPT-4o Fallback
+    provider: openai
+    model: gpt-4o
     apiKey: "${{ secrets.OPENAI_API_KEY }}"
-    contextLength: 128000
-    maxTokens: 4096
     roles:
       - chat
       - edit
-      - summarize
+      - apply
+    defaultCompletionOptions:
+      contextLength: 128000
+      maxTokens: 4096
 
-# ------------------------------------------------------------------------------
-# 2. CONTEXT PROVIDERS (The '@' Menu)
-# ------------------------------------------------------------------------------
 context:
-  # Local codebase semantic search powered by local nomic-embed-text + LanceDB
   - provider: codebase
     params:
       nRetrieve: 20
       nFinal: 8
-
-  # File and directory exploration
   - provider: folder
   - provider: file
   - provider: open
-  - provider: tree
-
-  # Git diff of uncommitted changes
   - provider: diff
-
-  # Terminal output and active linter problems
   - provider: terminal
   - provider: problems
-
-  # Issue and web context
-  - provider: issue
   - provider: web
 
-# ------------------------------------------------------------------------------
-# 3. MODEL CONTEXT PROTOCOL (MCP) SERVERS (Agent Mode Skills & Tools)
-# ------------------------------------------------------------------------------
+docs:
+  - name: Continue
+    startUrl: https://docs.continue.dev/intro
+  - name: Express
+    startUrl: https://expressjs.com/
+  - name: Mongoose
+    startUrl: https://mongoosejs.com/docs/
+
 mcpServers:
-  # Safe Filesystem Exploration (Scoped strictly to this workspace)
-  - name: "filesystem"
-    command: "npx"
+  - name: filesystem
+    command: npx
     args:
       - "-y"
       - "@modelcontextprotocol/server-filesystem"
       - "."
-
-  # Persistent Knowledge Graph Memory
-  - name: "memory"
-    command: "npx"
-    args:
-      - "-y"
-      - "@modelcontextprotocol/server-memory"
-
-  # Web Fetcher for live framework documentation
-  - name: "fetch"
-    command: "npx"
-    args:
-      - "-y"
-      - "@modelcontextprotocol/server-fetch"
-
-# ------------------------------------------------------------------------------
-# 4. TAB AUTOCOMPLETE TUNING FOR LOCAL HARDWARE
-# ------------------------------------------------------------------------------
-tabAutocompleteOptions:
-  useCopyBuffer: true
-  maxPromptTokens: 1024
-  prefixPercentage: 0.8
-  debounceDelay: 120
-  multilineCompletions: "always"
-  disableInFiles:
-    - "*.env*"
-    - "*.lock"
-    - "package-lock.json"
-    - "*.min.js"
+    cwd: .
+    connectionTimeout: 30000

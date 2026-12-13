@@ -1,3 +1,15 @@
+---
+name: Testing & Quality Assurance Guidelines
+globs:
+  - "test/**/*.js"
+  - "package.json"
+  - "dev.http"
+  - "postman_collection.json"
+  - "README.md"
+alwaysApply: false
+description: Node.js test, verification, and API documentation standards
+---
+
 # Testing & Quality Assurance Guidelines
 
 All code generated, refactored, or reviewed in `mongonodemvc` should follow these verification and testing conventions.

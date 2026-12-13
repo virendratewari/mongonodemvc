@@ -2,6 +2,8 @@
 name: Human-in-the-Loop Development Workflow
 description: Incremental investigate-plan-approve-implement-verify workflow with human checkpoints
 alwaysApply: true
+globs: []
+description: Human checkpoints for implementation and verification tasks
 ---
 
 # Human-in-the-Loop Development Workflow
