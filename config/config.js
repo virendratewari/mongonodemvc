@@ -18,7 +18,7 @@ if (isProduction && !mongoUri) {
 module.exports = {
     env,
     port: process.env.PORT || '3000',
-    mongoUri: mongoUri || 'mongodb://127.0.0.1:27017/bucketlist',
+    mongoUri: mongoUri || 'mongodb://127.0.0.1:27017/gpstrack',
     jwtSecret: process.env.JWT_SECRET || 'Welcome2019',
     corsOrigin: process.env.CORS_ORIGIN || '*',
 };

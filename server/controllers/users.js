@@ -65,16 +65,20 @@ module.exports = {
             });
         }
 
-        return passport.authenticate('local', (err, foundUser, info) => {
-            if (err) {
-                return next(err);
+        return passport.authenticate(
+            'local',
+            { session: false },
+            (err, foundUser, info) => {
+                if (err) {
+                    return next(err);
+                }
+                if (!foundUser) {
+                    return res.status(401).json(info || { message: 'Unauthorized' });
+                }
+                const token = foundUser.generateJwt();
+                return res.status(200).json({ token });
             }
-            if (!foundUser) {
-                return res.status(401).json(info || { message: 'Unauthorized' });
-            }
-            const token = foundUser.generateJwt();
-            return res.status(200).json({ token });
-        })(req, res, next);
+        )(req, res, next);
     },
 
     async profile(req, res, next) {

@@ -1,6 +1,6 @@
 @baseUrl = http://127.0.0.1:3000
-@email = virendra.rg@gmail.com
-@password = Secret123!
+@email = virendra.rg@dev.com
+@password = Welcome2027
 @name = Virendra
 
 ### 1. Health / Catch-all Welcome

@@ -13,17 +13,17 @@ These security rules apply to all Node.js, Express 5, Mongoose 9, Passport, and 
 ---
 
 ## 2. Authentication & Password Handling
-- **Password Storage (`server/models/users.js`)**:
+- **Password Storage (`server/models/user.js`)**:
   - Never store plaintext passwords or return `hash` and `salt` in API responses (always use `.select('-hash -salt')`).
   - `UserSchema.methods.setPassword` generates a 16-byte random salt (`crypto.randomBytes(16)`) and hashes with `crypto.pbkdf2Sync(..., 100000, 64, 'sha512')`.
   - `UserSchema.methods.validPassword` uses `crypto.timingSafeEqual` for constant-time digest comparison and rejects non-string or missing values safely.
 - **Passport Local Strategy (`config/passport.js`)**:
   - Uses `'local'` with `usernameField: 'email'` and `async` Mongoose `User.findOne({ email })` (trimmed/lowercased).
   - Never leak internal error stacks on `401` or `500` responses.
-- **JWT Signing & Verification (`jsonwebtoken` + `express-jwt` v8)**:
+- **JWT Signing & Verification (`jsonwebtoken` + `server/middleware/auth.js`)**:
   - `UserSchema.methods.generateJwt()` signs 7-day `HS256` tokens using `config.jwtSecret`.
-  - `config/jwtauth.js` configures `expressjwt({ secret: config.jwtSecret, algorithms: ['HS256'], requestProperty: 'payload' })` (explicit algorithm pinning prevents algorithm-confusion attacks).
-  - Protect private endpoints with `auth` middleware and verify `req.payload && req.payload._id` inside handlers.
+  - `server/middleware/auth.js` verifies Bearer tokens via `jwt.verify(..., { algorithms: ['HS256'] })` (explicit algorithm pinning prevents algorithm-confusion attacks), loads `User.findById(decoded._id).select('-hash -salt')`, and sets `req.payload` and `req.user` (`config/jwtauth.js` is a legacy `express-jwt` v8 helper).
+  - Protect private endpoints with `auth` middleware and verify `req.user._id` / `req.payload._id` inside handlers.
 
 ---
 

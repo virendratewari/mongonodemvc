@@ -1,6 +1,6 @@
 # Project Tech Stack Reference
 
-This document provides a fast reference for runtime versions, libraries, package managers, and command shortcuts for `mongonodemvc` (`awesome-bucketlist`).
+This document provides a fast reference for runtime versions, libraries, package managers, and command shortcuts for `mongonodemvc`.
 
 ---
 
@@ -21,12 +21,13 @@ This document provides a fast reference for runtime versions, libraries, package
 - `routers.js` — Auto-loader for route files in `server/routes/`
 - `config/config.js` — Loads `.env` via `dotenv` and exports runtime configuration
 - `config/passport.js` — Passport `'local'` strategy (email/password)
-- `config/jwtauth.js` — `express-jwt` v8 middleware (`HS256`, `requestProperty: 'payload'`)
-- `server/models/` — Mongoose connection/shutdown (`index.js`) and schemas (`users.js`, `lists.js`)
-- `server/controllers/` — Async request handlers (`users.js`, `bucketlist.js`)
-- `server/routes/` — Express route registrations (`user.js`, `bucketlist.js`)
+- `config/jwtauth.js` — Legacy `express-jwt` v8 helper (`HS256`, `requestProperty: 'payload'`)
+- `server/middleware/auth.js` — Active JWT Bearer verification & user loader (`req.payload`, `req.user`)
+- `server/models/` — Mongoose connection/shutdown (`index.js`) and schemas (`user.js`, `track.js`, `point.js`)
+- `server/controllers/` — Async request handlers (`users.js`, `tracks.js`)
+- `server/routes/` — Express route registrations (`user.js`, `track.js`)
 - `test/app.test.js` — Automated unit and Express HTTP tests (`node --test`)
-- `dev.http` — VS Code REST Client requests with chained `@token` and `@bucketlistId` variables
+- `dev.http` — VS Code REST Client requests with chained `@token` and `@trackId` variables
 - `postman_collection.json` — Postman collection for manual API testing
 
 ---

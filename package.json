@@ -1,5 +1,5 @@
 {
-  "name": "awesome-bucketlist",
+  "name": "mongonodemvc",
   "version": "1.0.0",
   "description": "Node.js + Express 5 + Mongoose 9 MVC REST API",
   "main": "app.js",

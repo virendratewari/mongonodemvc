@@ -1,13 +1,13 @@
 # Active Context & Working Memory
 
-*Last Updated: 2026-12-02*
+*Last Updated: 2026-12-13*
 
 This document serves as project working memory. It helps Continue.dev and coding agents retain continuity across chat sessions and agent invocations.
 
 ---
 
 ## 1. Current Project State
-- **Phase**: Upgraded Node.js + Express 5 + Mongoose 9 MVC REST API (`mongonodemvc` / `awesome-bucketlist`).
+- **Phase**: Upgraded Node.js + Express 5 + Mongoose 9 MVC REST API (`mongonodemvc`).
 - **Stack**: Node.js (`>= 20`), Express `^5.3.0`, Mongoose `^9.13.1` + MongoDB, Passport (`local`), JWT (`jsonwebtoken` + `express-jwt` v8), `dotenv`, `node:test`.
 - **Active Focus**: Maintaining clean CommonJS MVC architecture, Mongoose 9 Promise-based queries, Express 5 routing/error handling, and `.continue/` stack alignment.
 
@@ -24,6 +24,7 @@ This document serves as project working memory. It helps Continue.dev and coding
 ---
 
 ## 3. Known Codebase Notes & Backlog
-- [ ] **Bucketlist route authorization**: `/user/profile` is protected by `auth` (`config/jwtauth.js`), while `/bucketlist` endpoints (`GET`, `POST`, `DELETE`) are currently public. Add `{ auth }` to `server/routes/bucketlist.js` and user ownership fields if multi-user isolation is desired.
+- [x] **Track route authorization**: `/user/profile` and `/tracks/*` endpoints (`GET`, `POST`, `PATCH`/`PUT`, `DELETE`) are protected by `auth` (`server/middleware/auth.js`) with `userId` ownership scoping.
+- [ ] **Login & Passport tests**: Add automated tests in `test/app.test.js` for `POST /user/login`, `config/passport.js`, and `config/jwtauth.js`.
 - [ ] **MongoDB integration tests**: `test/app.test.js` covers models, auth middleware, controllers, and Express 5 HTTP routing using `node:test` mocks without requiring a running `mongod` instance. Add live MongoDB integration tests if a local/CI MongoDB service is provisioned.
 - [ ] **Rate limiting & security headers**: Consider adding `helmet` and rate limiting on `/user/login` and `/user/register` if deploying publicly.

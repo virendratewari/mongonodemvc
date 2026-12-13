@@ -15,6 +15,7 @@ const Track = require('../server/models/track');
 const userController = require('../server/controllers/users');
 const tracksController = require('../server/controllers/tracks');
 const { auth } = require('../server/middleware/auth');
+const { auth: legacyJwtAuth } = require('../config/jwtauth');
 
 function startTestServer() {
     return new Promise((resolve) => {
@@ -211,6 +212,33 @@ describe('Auth middleware (server/middleware/auth.js)', () => {
     });
 });
 
+describe('Legacy JWT middleware (config/jwtauth.js)', () => {
+    it('attaches req.payload for a valid HS256 Bearer token and forwards UnauthorizedError otherwise', async () => {
+        const u = new User({ name: 'Eve', email: 'eve@example.com' });
+        const token = u.generateJwt();
+
+        const validReq = { headers: { authorization: `Bearer ${token}` } };
+        const validRes = createMockRes();
+        await new Promise((resolve, reject) => {
+            legacyJwtAuth(validReq, validRes, (err) => (err ? reject(err) : resolve()));
+        });
+        assert.equal(validReq.payload.email, 'eve@example.com');
+        assert.equal(validReq.payload._id, String(u._id));
+
+        const missingReq = { headers: {} };
+        const missingErr = await new Promise((resolve) => {
+            legacyJwtAuth(missingReq, createMockRes(), (err) => resolve(err));
+        });
+        assert.equal(missingErr.name, 'UnauthorizedError');
+
+        const badReq = { headers: { authorization: 'Bearer invalid.jwt.token' } };
+        const badErr = await new Promise((resolve) => {
+            legacyJwtAuth(badReq, createMockRes(), (err) => resolve(err));
+        });
+        assert.equal(badErr.name, 'UnauthorizedError');
+    });
+});
+
 describe('Controllers (unit)', () => {
     afterEach(() => {
         mock.restoreAll();
@@ -379,6 +407,72 @@ describe('Express 5 HTTP endpoints', () => {
             assert.equal(profile.email, 'carol@example.com');
             assert.equal(profile.hash, undefined);
             assert.equal(profile.salt, undefined);
+        } finally {
+            await stopTestServer(server);
+        }
+    });
+
+    it('POST /user/login validates credentials via Passport local strategy and returns HS256 JWT', async () => {
+        const u = new User({ name: 'Frank', email: 'frank@example.com' });
+        u.setPassword('ValidPass123!');
+
+        const findOneMock = mock.method(User, 'findOne', (query) => ({
+            exec: async () => (query && query.email === 'frank@example.com' ? u : null),
+        }));
+
+        const { server, baseUrl } = await startTestServer();
+        try {
+            const missingRes = await fetch(`${baseUrl}/user/login`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email: 'frank@example.com' }),
+            });
+            const missingData = await missingRes.json();
+            assert.equal(missingRes.status, 400);
+            assert.match(missingData.message, /required/i);
+
+            const unknownRes = await fetch(`${baseUrl}/user/login`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    email: 'unknown@example.com',
+                    password: 'ValidPass123!',
+                }),
+            });
+            const unknownData = await unknownRes.json();
+            assert.equal(unknownRes.status, 401);
+            assert.equal(unknownData.message, 'User not found');
+
+            const wrongPwRes = await fetch(`${baseUrl}/user/login`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    email: 'frank@example.com',
+                    password: 'WrongPassword!',
+                }),
+            });
+            const wrongPwData = await wrongPwRes.json();
+            assert.equal(wrongPwRes.status, 401);
+            assert.equal(wrongPwData.message, 'Password is wrong');
+
+            const okRes = await fetch(`${baseUrl}/user/login`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    email: '  FRANK@Example.com ',
+                    password: 'ValidPass123!',
+                }),
+            });
+            const okData = await okRes.json();
+            assert.equal(okRes.status, 200);
+            assert.ok(okData.token);
+
+            const decoded = jwt.verify(okData.token, process.env.JWT_SECRET, {
+                algorithms: ['HS256'],
+            });
+            assert.equal(decoded._id, String(u._id));
+            assert.equal(decoded.email, 'frank@example.com');
+            assert.equal(findOneMock.mock.callCount(), 3);
         } finally {
             await stopTestServer(server);
         }

@@ -6,7 +6,7 @@ All code generated, refactored, or reviewed in `mongonodemvc` should follow thes
 
 ## 1. Current Project Baseline
 - **Test Runner**: `npm test` runs Node.js's built-in test runner (`node --test`), executing `test/app.test.js` with zero external test framework dependencies.
-- **Manual API Testing**: `dev.http` (VS Code REST Client) and `postman_collection.json` contain ready-to-run requests for `/user/*` and `/bucketlist/*`. Keep them and `README.md` aligned when modifying routes or payloads.
+- **Manual API Testing**: `dev.http` (VS Code REST Client) and `postman_collection.json` contain ready-to-run requests for `/user/*` and `/tracks/*`. Keep them and `README.md` aligned when modifying routes or payloads.
 
 ---
 
@@ -14,8 +14,8 @@ All code generated, refactored, or reviewed in `mongonodemvc` should follow thes
 - **Zero-Dependency Default**: Use `node:test` (`describe`, `it`, `mock`, `afterEach`) and `node:assert/strict` unless the user explicitly asks to add another test framework.
 - **Test Environment Isolation**: Set `process.env.NODE_ENV = 'test'` and a test `JWT_SECRET` before requiring `app.js` so `app.js` does not attempt to connect to MongoDB or attach process signal handlers.
 - **Unit & Integration Scope**:
-  - **Models**: Test `User` password hashing (`setPassword`, `validPassword`), JWT signing (`generateJwt` HS256 claims), and `BucketList` schema validation via `await doc.validate()`.
-  - **Auth & Middleware**: Test `config/jwtauth.js` (`auth`) with valid, missing, and invalid Bearer tokens, and `config/passport.js` `'local'` strategy behavior.
+  - **Models**: Test `User` password hashing (`setPassword`, `validPassword`), JWT signing (`generateJwt` HS256 claims), and `Track` / `Point` schema validation via `await doc.validate()`.
+  - **Auth & Middleware**: Test `server/middleware/auth.js` (`auth`) and `config/jwtauth.js` with valid, missing, and invalid Bearer tokens, and `config/passport.js` `'local'` strategy behavior.
   - **Controllers & Express 5 Routes**: Mock Mongoose model methods (`mock.method`) and run real HTTP requests against `http.createServer(app)` on ephemeral port `0` (`127.0.0.1:0`).
   - **Coverage Cases**:
     - Happy path (`200` / `201` responses and expected JSON shapes)

@@ -15,7 +15,7 @@ Review the following code or diff against the repository's Node.js MVC guideline
    - Are all database calls using Promises/`async`/`await` (no callbacks, no `Model.remove()`, no `validateSync()`, no legacy `connect()` options)?
    - Are ObjectIds validated (`mongoose.isValidObjectId`), duplicate key errors (`11000`) handled, and queries safe from NoSQL injection / mass assignment?
 3. **Security & Auth (Passport / JWT / OWASP)**:
-   - Check for `hash`/`salt` leakage (must use `.select('-hash -salt')`), missing `auth` middleware (`config/jwtauth.js`), `req.payload._id` validation, hardcoded secrets, `timingSafeEqual` password checks, or overly permissive CORS in production.
+   - Check for `hash`/`salt` leakage (must use `.select('-hash -salt')`), missing `auth` middleware (`server/middleware/auth.js`), `req.user._id` / `req.payload._id` validation, hardcoded secrets, `timingSafeEqual` password checks, or overly permissive CORS in production.
 4. **Output Format**:
    - **Summary**: Concise high-level assessment.
    - **Critical Issues**: Bugs, security vulnerabilities, or breaking API changes.

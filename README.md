@@ -57,7 +57,7 @@ mongonodemvc/
    | :--- | :--- | :--- |
    | `NODE_ENV` | `development` | Runtime environment (`development`, `production`, `test`) |
    | `PORT` | `3000` | HTTP server port |
-   | `MONGODB_URI` | `mongodb://127.0.0.1:27017/bucketlist` | MongoDB connection string (falls back to `MONGOLAB_URI`; required in `production`) |
+   | `MONGODB_URI` | `mongodb://127.0.0.1:27017/gpstrack` | MongoDB connection string (falls back to `MONGOLAB_URI`; required in `production`) |
    | `JWT_SECRET` | `Welcome2019` | HS256 JWT signing secret (required in `production`) |
    | `CORS_ORIGIN` | `*` | Allowed CORS origin |
 

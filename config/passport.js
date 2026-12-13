@@ -5,12 +5,18 @@ const { Strategy: LocalStrategy } = require('passport-local');
 const User = require('../server/models/user');
 
 passport.use(
+    'local',
     new LocalStrategy(
-        { usernameField: 'email' },
+        {
+            usernameField: 'email',
+            passwordField: 'password',
+        },
         async (username, password, done) => {
             try {
                 const email =
-                    typeof username === 'string' ? username.trim().toLowerCase() : '';
+                    typeof username === 'string'
+                        ? username.trim().toLowerCase()
+                        : '';
                 if (!email || typeof password !== 'string' || !password) {
                     return done(null, false, {
                         message: 'Email and password are required',
